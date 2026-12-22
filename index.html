@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F6F1E7" />
+  <title>yu — متجر إلكتروني</title>
+  <style>
+    :root {
+      --cream: #F6F1E7;
+      --navy: #0F2342;
+      --navy-soft: #1d365d;
+      --gold: #B89B5E;
+      --surface: #FFFFFF;
+      --text: #142238;
+      --muted: #64748b;
+      --border: #e5DEC9;
+      --danger: #b91c1c;
+      --ok: #15803d;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--cream);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: var(--cream);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-logo {
+      font-size: 48px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: 2px;
+      border: 2px solid var(--gold);
+      padding: 10px 26px;
+      border-radius: 16px;
+      background: #fff;
+    }
+    .splash-sub { margin-top: 14px; color: var(--navy); font-size: 16px; font-weight: 600; }
+    .splash-hint { margin-top: 6px; color: var(--muted); font-size: 13px; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(246, 241, 231, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--navy); font-size: 22px; }
+    .brand-badge {
+      font-size: 11px;
+      background: var(--navy);
+      color: var(--gold);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--navy);
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-gold { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+    .btn-wa { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .btn-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* PWA Banner */
+    #pwaBanner {
+      margin: 12px 16px 0;
+      background: var(--cream);
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Controls */
+    .controls {
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .controls input, .controls select {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+    }
+    .controls input { flex: 1; min-width: 190px; }
+
+    /* Grid */
+    .grid {
+      padding: 0 16px 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      background: #efe9dc;
+      cursor: zoom-in;
+    }
+    .card-body { padding: 10px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .card-cat { font-size: 11px; color: var(--muted); }
+    .card-title { font-weight: 700; color: var(--navy); font-size: 14px; line-height: 1.35; }
+    .card-price { font-weight: 800; color: var(--gold); font-size: 14px; margin-top: auto; }
+    .card-actions { display: flex; gap: 6px; margin-top: 6px; }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px 36px;
+    }
+
+    /* Drawer & Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 35, 66, 0.55);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-title { font-weight: 800; color: var(--navy); font-size: 17px; }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .cart-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .backup-box {
+      background: #fff;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .backup-warn { color: var(--danger); font-size: 12px; font-weight: 700; }
+    .backup-ok { color: var(--ok); font-size: 12px; font-weight: 700; }
+
+    .thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .thumb-wrap { position: relative; width: 64px; height: 64px; }
+    .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .thumb-del {
+      position: absolute; top: -6px; left: -6px;
+      width: 20px; height: 20px; border-radius: 50%;
+      border: none; background: var(--danger); color: #fff; font-size: 12px; cursor: pointer;
+    }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 32, 0.94);
+      z-index: 400;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    #lightbox.open { display: flex; }
+    #lbStage { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: none; }
+    #lbImg { max-width: 92%; max-height: 80vh; transition: transform 0.12s ease; user-select: none; }
+    .lb-bar { display: flex; gap: 8px; padding: 12px; flex-wrap: wrap; justify-content: center; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 999;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="splash-logo">yu</div>
+    <div class="splash-sub">أهلاً بك في متجر yu — زكريا الصائغ</div>
+    <div class="splash-hint">جاري تجهيز الكتالوج...</div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <span>yu</span>
+      <span class="brand-badge">ر.ي</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-sm" id="btnCart">السلة (<span id="cartCount">0</span>)</button>
+      <button class="btn btn-primary btn-sm" id="btnAdmin">المدير</button>
+    </div>
+  </header>
+
+  <!-- PWA Banner -->
+  <div id="pwaBanner">
+    <div>
+      <strong style="color:var(--navy);">تثبيت متجر yu</strong>
+      <div style="font-size:12px;color:var(--muted);">أضف المتجر إلى الشاشة الرئيسية لفتح أسرع على أندرويد.</div>
+    </div>
+    <button class="btn btn-gold btn-sm" id="btnInstall">تثبيت</button>
+  </div>
+
+  <!-- Search & Category -->
+  <div class="controls">
+    <input type="search" id="searchInput" placeholder="ابحث عن منتج..." />
+    <select id="categoryFilter">
+      <option value="all">كل الأقسام</option>
+    </select>
+  </div>
+
+  <!-- Products Grid -->
+  <main class="grid" id="productsGrid"></main>
+
+  <!-- Pagination -->
+  <div class="pagination">
+    <button class="btn btn-sm" id="prevPage">السابق</button>
+    <span id="pageInfo" style="font-size:13px;font-weight:700;color:var(--navy);">1 / 1</span>
+    <button class="btn btn-sm" id="nextPage">التالي</button>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="overlay" id="cartModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">سلة التسوق</span>
+        <button class="btn btn-sm" data-close="cartModal">إغلاق</button>
+      </div>
+      <div id="cartItems"></div>
+      <div style="font-weight:800;color:var(--navy);margin:12px 0;">
+        الإجمالي: <span id="cartTotal">0</span> ر.ي
+      </div>
+      <div class="field">
+        <label>اسم المستلم</label>
+        <input type="text" id="custName" placeholder="مثال: أحمد محمد" />
+      </div>
+      <div class="field">
+        <label>المدينة / المنطقة</label>
+        <input type="text" id="custCity" placeholder="مثال: صنعاء / الحديدة" />
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+        <button class="btn btn-wa" id="btnOrderWa" style="flex:1;">إرسال الطلب عبر واتساب</button>
+        <button class="btn btn-gold" id="btnOpenJeeb" style="flex:1;">محفظة جيب</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jeeb Wallet Modal -->
+  <div class="overlay" id="jeebModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">تأكيد الدفع — محفظة جيب</span>
+        <button class="btn btn-sm" data-close="jeebModal">إغلاق</button>
+      </div>
+      <div class="backup-box">
+        <div>رقم / كود محفظة جيب: <strong id="jeebDisplay">700799733</strong></div>
+        <div style="margin-top:8px;">
+          <button class="btn btn-sm" id="btnCopyJeeb">نسخ رقم المحفظة</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>رقم / مرجع العملية</label>
+        <input type="text" id="jeebRef" placeholder="أدخل رقم مرجع التحويل" />
+      </div>
+      <button class="btn btn-wa" id="btnConfirmJeeb" style="width:100%;">إرسال تأكيد التحويل عبر واتساب</button>
+    </div>
+  </div>
+
+  <!-- PIN Modal -->
+  <div class="overlay" id="pinModal">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-head">
+        <span class="modal-title">دخول لوحة المدير (PIN)</span>
+        <button class="btn btn-sm" data-close="pinModal">إغلاق</button>
+      </div>
+      <div class="field">
+        <label>أدخل رمز PIN (الافتراضي: 2026)</label>
+        <input type="password" id="pinInput" inputmode="numeric" maxlength="10" placeholder="••••" />
+      </div>
+      <div id="pinMsg" style="font-size:12px;color:var(--danger);margin-bottom:8px;"></div>
+      <button class="btn btn-primary" id="btnVerifyPin" style="width:100%;">دخول</button>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="overlay" id="adminModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title">لوحة المدير — yu</span>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-danger btn-sm" id="btnLockAdmin">قفل</button>
+          <button class="btn btn-sm" data-close="adminModal">إغلاق</button>
+        </div>
+      </div>
+
+      <!-- Backup Alert -->
+      <div class="backup-box" id="backupStatusBox">
+        <div id="backupStatusText">جاري فحص حالة النسخ الاحتياطي...</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+          <button class="btn btn-primary btn-sm" id="btnExportJson">تصدير نسخة JSON</button>
+          <label class="btn btn-sm" style="margin:0;">
+            استيراد JSON
+            <input type="file" id="importJsonFile" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <!-- Add / Edit Product -->
+      <div class="field">
+        <label>اسم المنتج</label>
+        <input type="text" id="pTitle" placeholder="مثال: عباية كحلي ملكي" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="field">
+          <label>السعر (ر.ي)</label>
+          <input type="number" id="pPrice" placeholder="18000" />
+        </div>
+        <div class="field">
+          <label>القسم</label>
+          <input type="text" id="pCategory" placeholder="عبايات" />
+        </div>
+      </div>
+      <div class="field">
+        <label>صور المنتج (متعددة)</label>
+        <input type="file" id="pImages" accept="image/*" multiple />
+        <div class="thumbs" id="pThumbs"></div>
+      </div>
+      <button class="btn btn-primary" id="btnSaveProduct" style="width:100%;">حفظ المنتج</button>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+
+      <!-- Settings -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="field">
+          <label>رقم / كود محفظة جيب</label>
+          <input type="text" id="cfgJeeb" />
+        </div>
+        <div class="field">
+          <label>تغيير رمز PIN</label>
+          <input type="text" id="cfgPin" placeholder="رمز جديد" />
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button class="btn btn-gold btn-sm" id="btnSaveCfg">حفظ الإعدادات</button>
+        <button class="btn btn-sm" id="btnGen100">+100 منتج تجريبي</button>
+        <button class="btn btn-danger btn-sm" id="btnClearProducts">حذف كل المنتجات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox">
+    <div id="lbStage">
+      <img id="lbImg" alt="معاينة" />
+    </div>
+    <div class="lb-bar">
+      <button class="btn btn-sm" id="lbPrev">السابق</button>
+      <button class="btn btn-sm" id="lbZoomIn">+</button>
+      <button class="btn btn-sm" id="lbZoomOut">-</button>
+      <button class="btn btn-sm" id="lbReset">1x</button>
+      <button class="btn btn-sm" id="lbNext">التالي</button>
+      <button class="btn btn-danger btn-sm" id="lbClose">إغلاق</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WA_PHONE = "967700799733";
+    const DB_NAME = "yu_store_db_v5";
+    const PAGE_SIZE = 24;
+
+    const memoryStore = { products: [], settings: null, cart: [], customer: { name: "", city: "" } };
+    let db = null;
+    let adminUnlocked = false;
+    let pinAttempts = 0;
+    let pinLockUntil = 0;
+    let currentPage = 1;
+    let draftImages = [];
+    let lbList = [];
+    let lbIndex = 0;
+    let lbScale = 1;
+    let deferredPrompt = null;
+
+    const defaultSettings = {
+      pin: "2026",
+      jeebWallet: "700799733",
+      lastBackupAt: null
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function openDB() {
+      return new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const d = e.target.result;
+            if (!d.objectStoreNames.contains("products")) d.createObjectStore("products", { keyPath: "id" });
+            if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta", { keyPath: "key" });
+          };
+          req.onsuccess = () => { db = req.result; resolve(db); };
+          req.onerror = () => resolve(null);
+        } catch { resolve(null); }
+      });
+    }
+
+    async function loadAllData() {
+      await openDB();
+      if (db) {
+        try {
+          const tx = db.transaction(["products", "meta"], "readonly");
+          const pReq = tx.objectStore("products").getAll();
+          const sReq = tx.objectStore("meta").get("settings");
+          const cReq = tx.objectStore("meta").get("cart");
+          const uReq = tx.objectStore("meta").get("customer");
+          await new Promise((r) => { tx.oncomplete = r; tx.onerror = r; });
+          memoryStore.products = pReq.result || [];
+          memoryStore.settings = (sReq.result && sReq.result.value) || { ...defaultSettings };
+          memoryStore.cart = (cReq.result && cReq.result.value) || [];
+          memoryStore.customer = (uReq.result && uReq.result.value) || { name: "", city: "" };
+          return;
+        } catch {}
+      }
+      try {
+        const raw = localStorage.getItem("yu_fallback_v5");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          Object.assign(memoryStore, parsed);
+        }
+      } catch {}
+      if (!memoryStore.settings) memoryStore.settings = { ...defaultSettings };
+    }
+
+    async function saveMeta(key, value) {
+      memoryStore[key] = value;
+      try { localStorage.setItem("yu_fallback_v5", JSON.stringify(memoryStore)); } catch {}
+      if (!db) return;
+      try {
+        const tx = db.transaction("meta", "readwrite");
+        tx.objectStore("meta").put({ key, value });
+      } catch {}
+    }
+
+    async function putProduct(prod) {
+      const idx = memoryStore.products.findIndex((p) => p.id === prod.id);
+      if (idx >= 0) memoryStore.products[idx] = prod;
+      else memoryStore.products.unshift(prod);
+      try { localStorage.setItem("yu_fallback_v5", JSON.stringify(memoryStore)); } catch {}
+      if (!db) return;
+      try {
+        const tx = db.transaction("products", "readwrite");
+        tx.objectStore("products").put(prod);
+      } catch {}
+    }
+
+    async function clearAllProducts() {
+      memoryStore.products = [];
+      try { localStorage.setItem("yu_fallback_v5", JSON.stringify(memoryStore)); } catch {}
+      if (!db) return;
+      try {
+        const tx = db.transaction("products", "readwrite");
+        tx.objectStore("products").clear();
+      } catch {}
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function getFilteredProducts() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      return memoryStore.products.filter((p) => {
+        const matchCat = cat === "all" || p.category === cat;
+        const matchQ = !q || (p.title || "").toLowerCase().includes(q) || (p.category || "").toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+    }
+
+    function renderCategories() {
+      const sel = document.getElementById("categoryFilter");
+      const current = sel.value;
+      const cats = [...new Set(memoryStore.products.map((p) => p.category).filter(Boolean))];
+      sel.innerHTML = '<option value="all">كل الأقسام</option>' + cats.map((c) => `<option value="${c}">${c}</option>`).join("");
+      if ([...sel.options].some((o) => o.value === current)) sel.value = current;
+    }
+
+    function renderProducts() {
+      renderCategories();
+      const list = getFilteredProducts();
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      currentPage = Math.min(currentPage, totalPages);
+      const slice = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+      const grid = document.getElementById("productsGrid");
+      if (!slice.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px;">لا توجد منتجات مطابقة حالياً.</div>';
+      } else {
+        grid.innerHTML = slice.map((p) => {
+          const imgs = Array.isArray(p.images) && p.images.length ? p.images : [""];
+          return `
+            <article class="card">
+              <img class="card-img" src="${imgs[0] || ""}" alt="${p.title}" onclick='openLightboxById("${p.id}")' />
+              <div class="card-body">
+                <div class="card-cat">${p.category || "عام"}</div>
+                <div class="card-title">${p.title}</div>
+                <div class="card-price">${Number(p.price || 0).toLocaleString()} ر.ي</div>
+                <div class="card-actions">
+                  <button class="btn btn-primary btn-sm" style="flex:1;" onclick='addToCart("${p.id}")'>أضف للسلة</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+      document.getElementById("pageInfo").textContent = `${currentPage} / ${totalPages}`;
+    }
+
+    function addToCart(id) {
+      const prod = memoryStore.products.find((p) => p.id === id);
+      if (!prod) return;
+      const existing = memoryStore.cart.find((i) => i.id === id);
+      if (existing) existing.qty += 1;
+      else memoryStore.cart.push({ id: prod.id, title: prod.title, price: Number(prod.price || 0), qty: 1 });
+      saveMeta("cart", memoryStore.cart);
+      renderCart();
+      toast("تمت الإضافة إلى السلة");
+    }
+
+    function renderCart() {
+      const count = memoryStore.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+      const total = memoryStore.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartTotal").textContent = total.toLocaleString();
+
+      const wrap = document.getElementById("cartItems");
+      if (!memoryStore.cart.length) {
+        wrap.innerHTML = '<div style="color:var(--muted);font-size:13px;">السلة فارغة.</div>';
+        return;
+      }
+      wrap.innerHTML = memoryStore.cart.map((i) => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:700;color:var(--navy);">${i.title}</div>
+            <div style="font-size:12px;color:var(--muted);">${i.qty} × ${Number(i.price).toLocaleString()} ر.ي</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick='removeCartItem("${i.id}")'>حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function removeCartItem(id) {
+      memoryStore.cart = memoryStore.cart.filter((i) => i.id !== id);
+      saveMeta("cart", memoryStore.cart);
+      renderCart();
+    }
+
+    function getCustomerInfo() {
+      const name = (document.getElementById("custName").value || "").trim() || "غير محدد";
+      const city = (document.getElementById("custCity").value || "").trim() || "غير محدد";
+      saveMeta("customer", { name, city });
+      return { name, city };
+    }
+
+    function buildOrderMessage() {
+      const { name, city } = getCustomerInfo();
+      const itemsText = memoryStore.cart.map((i) => `${i.title} (${i.qty})`).join("، ") || "بدون منتجات";
+      const total = memoryStore.cart.reduce((s, i) => s + i.price * i.qty, 0).toLocaleString();
+      return [
+        "مرحباً متجر yu، أود تأكيد الطلب التالي:",
+        `• الاسم: ${name}`,
+        `• المدينة: ${city}`,
+        `• المنتجات: ${itemsText}`,
+        `• الإجمالي: ${total} ر.ي`,
+        `رقم التواصل: +${WA_PHONE}`
+      ].join("\n");
+    }
+
+    function buildJeebMessage(ref) {
+      const { name, city } = getCustomerInfo();
+      const total = memoryStore.cart.reduce((s, i) => s + i.price * i.qty, 0).toLocaleString();
+      return [
+        "مرحباً متجر yu، تم التحويل عبر محفظة جيب:",
+        `• الاسم: ${name}`,
+        `• المدينة: ${city}`,
+        `• المبلغ المحوّل: ${total} ر.ي`,
+        `• رقم/مرجع العملية: ${ref || "غير مرفق"}`,
+        "مرفق إشعار التحويل للتأكيد."
+      ].join("\n");
+    }
+
+    function openWhatsApp(text) {
+      const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function renderBackupStatus() {
+      const last = memoryStore.settings?.lastBackupAt;
+      const box = document.getElementById("backupStatusText");
+      if (!last) {
+        box.innerHTML = '<span class="backup-warn">تنبيه: لم يتم تصدير نسخة احتياطية JSON بعد.</span>';
+        return;
+      }
+      const days = Math.floor((Date.now() - last) / (1000 * 60 * 60 * 24));
+      const dateStr = new Date(last).toLocaleDateString("ar-YE");
+      if (days >= 7) {
+        box.innerHTML = `<span class="backup-warn">تنبيه: مرّ ${days} أيام على آخر نسخة JSON (${dateStr}).</span>`;
+      } else {
+        box.innerHTML = `<span class="backup-ok">آخر نسخة احتياطية JSON: ${dateStr}</span>`;
+      }
+    }
+
+    function openLightboxById(id) {
+      const prod = memoryStore.products.find((p) => p.id === id);
+      if (!prod || !prod.images || !prod.images.length) return;
+      lbList = prod.images;
+      lbIndex = 0;
+      lbScale = 1;
+      updateLightbox();
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function updateLightbox() {
+      const img = document.getElementById("lbImg");
+      img.src = lbList[lbIndex] || "";
+      img.style.transform = `scale(${lbScale})`;
+    }
+
+    // Events
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-close");
+        document.getElementById(id).classList.remove("open");
+        if (id === "adminModal") adminUnlocked = false;
+      });
+    });
+
+    document.getElementById("btnCart").addEventListener("click", () => {
+      document.getElementById("custName").value = memoryStore.customer.name || "";
+      document.getElementById("custCity").value = memoryStore.customer.city || "";
+      renderCart();
+      document.getElementById("cartModal").classList.add("open");
+    });
+
+    document.getElementById("btnOrderWa").addEventListener("click", () => {
+      if (!memoryStore.cart.length) return toast("السلة فارغة");
+      openWhatsApp(buildOrderMessage());
+    });
+
+    document.getElementById("btnOpenJeeb").addEventListener("click", () => {
+      document.getElementById("jeebDisplay").textContent = memoryStore.settings.jeebWallet || "700799733";
+      document.getElementById("jeebModal").classList.add("open");
+    });
+
+    document.getElementById("btnCopyJeeb").addEventListener("click", () => {
+      const val = memoryStore.settings.jeebWallet || "700799733";
+      navigator.clipboard?.writeText(val).catch(() => {});
+      toast("تم نسخ رقم محفظة جيب");
+    });
+
+    document.getElementById("btnConfirmJeeb").addEventListener("click", () => {
+      const ref = (document.getElementById("jeebRef").value || "").trim();
+      openWhatsApp(buildJeebMessage(ref));
+    });
+
+    document.getElementById("btnAdmin").addEventListener("click", () => {
+      if (adminUnlocked) {
+        openAdminPanel();
+      } else {
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinMsg").textContent = "";
+        document.getElementById("pinModal").classList.add("open");
+      }
+    });
+
+    document.getElementById("btnVerifyPin").addEventListener("click", () => {
+      const now = Date.now();
+      if (now < pinLockUntil) {
+        document.getElementById("pinMsg").textContent = "تم إيقاف المحاولات مؤقتاً، انتظر قليلاً.";
+        return;
+      }
+      const entered = (document.getElementById("pinInput").value || "").trim();
+      if (entered === String(memoryStore.settings.pin || "2026")) {
+        pinAttempts = 0;
+        adminUnlocked = true;
+        document.getElementById("pinModal").classList.remove("open");
+        openAdminPanel();
+      } else {
+        pinAttempts += 1;
+        document.getElementById("pinMsg").textContent = "رمز PIN غير صحيح.";
+        if (pinAttempts >= 5) {
+          pinLockUntil = Date.now() + 20000;
+          pinAttempts = 0;
+        }
+      }
+    });
+
+    function openAdminPanel() {
+      document.getElementById("cfgJeeb").value = memoryStore.settings.jeebWallet || "700799733";
+      document.getElementById("cfgPin").value = "";
+      renderBackupStatus();
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    document.getElementById("btnLockAdmin").addEventListener("click", () => {
+      adminUnlocked = false;
+      document.getElementById("adminModal").classList.remove("open");
+      toast("تم قفل لوحة المدير");
+    });
+
+    document.getElementById("pImages").addEventListener("change", async (e) => {
+      const files = [...(e.target.files || [])];
+      for (const f of files) {
+        const compressed = await compressImage(f);
+        draftImages.push(compressed);
+      }
+      renderThumbs();
+    });
+
+    function renderThumbs() {
+      document.getElementById("pThumbs").innerHTML = draftImages.map((src, i) => `
+        <div class="thumb-wrap">
+          <img src="${src}" />
+          <button class="thumb-del" onclick="removeDraftImg(${i})">×</button>
+        </div>
+      `).join("");
+    }
+
+    function removeDraftImg(i) {
+      draftImages.splice(i, 1);
+      renderThumbs();
+    }
+
+    document.getElementById("btnSaveProduct").addEventListener("click", async () => {
+      const title = (document.getElementById("pTitle").value || "").trim();
+      const price = Number(document.getElementById("pPrice").value || 0);
+      const category = (document.getElementById("pCategory").value || "عام").trim();
+      if (!title) return toast("أدخل اسم المنتج");
+      const prod = {
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        title,
+        price,
+        category,
+        images: [...draftImages]
+      };
+      await putProduct(prod);
+      draftImages = [];
+      renderThumbs();
+      document.getElementById("pTitle").value = "";
+      document.getElementById("pPrice").value = "";
+      document.getElementById("pImages").value = "";
+      renderProducts();
+      toast("تم حفظ المنتج");
+    });
+
+    document.getElementById("btnSaveCfg").addEventListener("click", async () => {
+      const jeebWallet = (document.getElementById("cfgJeeb").value || "").trim() || "700799733";
+      const newPin = (document.getElementById("cfgPin").value || "").trim();
+      memoryStore.settings.jeebWallet = jeebWallet;
+      if (newPin) memoryStore.settings.pin = newPin;
+      await saveMeta("settings", memoryStore.settings);
+      toast("تم حفظ الإعدادات");
+    });
+
+    document.getElementById("btnGen100").addEventListener("click", async () => {
+      const cats = ["عبايات", "حقائب", "أحذية", "إكسسوارات"];
+      for (let i = 1; i <= 100; i++) {
+        await putProduct({
+          id: "demo_" + Date.now() + "_" + i,
+          title: `منتج yu رقم ${i}`,
+          price: 12000 + (i % 10) * 2500,
+          category: cats[i % cats.length],
+          images: []
+        });
+      }
+      renderProducts();
+      toast("تمت إضافة 100 منتج تجريبي");
+    });
+
+    document.getElementById("btnClearProducts").addEventListener("click", async () => {
+      await clearAllProducts();
+      renderProducts();
+      toast("تم حذف المنتجات");
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", async () => {
+      memoryStore.settings.lastBackupAt = Date.now();
+      await saveMeta("settings", memoryStore.settings);
+      renderBackupStatus();
+      const payload = JSON.stringify({
+        brand: "yu",
+        exportedAt: new Date().toISOString(),
+        products: memoryStore.products,
+        settings: { jeebWallet: memoryStore.settings.jeebWallet }
+      }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "yu-backup.json";
+      a.click();
+      toast("تم تصدير النسخة الاحتياطية");
+    });
+
+    document.getElementById("importJsonFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (Array.isArray(data.products)) {
+          await clearAllProducts();
+          for (const p of data.products) await putProduct(p);
+        }
+        if (data.settings?.jeebWallet) {
+          memoryStore.settings.jeebWallet = data.settings.jeebWallet;
+          await saveMeta("settings", memoryStore.settings);
+        }
+        renderProducts();
+        renderBackupStatus();
+        toast("تم استيراد النسخة الاحتياطية");
+      } catch {
+        toast("ملف JSON غير صالح");
+      }
+    });
+
+    // Search & Pagination
+    document.getElementById("searchInput").addEventListener("input", () => { currentPage = 1; renderProducts(); });
+    document.getElementById("categoryFilter").addEventListener("change", () => { currentPage = 1; renderProducts(); });
+    document.getElementById("prevPage").addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderProducts(); } });
+    document.getElementById("nextPage").addEventListener("click", () => { currentPage++; renderProducts(); });
+
+    // Lightbox controls
+    document.getElementById("lbPrev").addEventListener("click", () => { lbIndex = (lbIndex - 1 + lbList.length) % lbList.length; lbScale = 1; updateLightbox(); });
+    document.getElementById("lbNext").addEventListener("click", () => { lbIndex = (lbIndex + 1) % lbList.length; lbScale = 1; updateLightbox(); });
+    document.getElementById("lbZoomIn").addEventListener("click", () => { lbScale = Math.min(4, lbScale + 0.5); updateLightbox(); });
+    document.getElementById("lbZoomOut").addEventListener("click", () => { lbScale = Math.max(1, lbScale - 0.5); updateLightbox(); });
+    document.getElementById("lbReset").addEventListener("click", () => { lbScale = 1; updateLightbox(); });
+    document.getElementById("lbClose").addEventListener("click", () => document.getElementById("lightbox").classList.remove("open"));
+
+    // PWA install prompt
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    document.getElementById("btnInstall").addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt = null;
+      } else {
+        toast("افتح قائمة المتصفح واختر: إضافة إلى الشاشة الرئيسية");
+      }
+    });
+
+    // Boot
+    (async function init() {
+      await loadAllData();
+      renderProducts();
+      renderCart();
+      setTimeout(() => document.getElementById("splash").classList.add("hide"), 650);
+    })();
+  </script>
+</body>
+</html>
